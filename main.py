@@ -28,12 +28,12 @@ SOL = makefun_bot.LAMPORTS_PER_SOL
 WINDOW = 160                # slots of tape used for the entry gate
 TAPE = 600                  # trades kept per mint
 MIN_AGE = 45                # slots from creation before an entry
-MIN_BUYERS = 17
-MIN_BUYS = 22
-MIN_NET_WIN = 550_000_000   # net SOL in over the window (0.55 SOL)
-MIN_CUM_NET = 18 * SOL      # cumulative net SOL since creation
-SELLER_RATIO = 0.35
-MIN_RQ = 7 * SOL
+MIN_BUYERS = 20
+MIN_BUYS = 30
+MIN_NET_WIN = 900_000_000   # net SOL in over the window (0.9 SOL)
+MIN_CUM_NET = 45 * SOL      # cumulative net SOL since creation
+SELLER_RATIO = 0.18
+MIN_RQ = 15 * SOL
 MAX_RQ = 140 * SOL
 MAX_PRICE_UP = 1.35
 BASE_FRAC = 0.012           # first stake as share of equity (0.12 SOL at start)
@@ -41,12 +41,12 @@ MAX_FRAC = 0.06             # cap on stake share of equity
 MIN_STAKE = 20_000_000      # 0.02 SOL floor (guardrail round trips need 0.01)
 ADD_AT = 0.35               # add into strength once up this much
 MAX_ADDS = 2
-STOP_LOSS = -0.18
+STOP_LOSS = -0.12
 TRAIL_ARM = 0.45
 TRAIL_KEEP = 0.72           # exit the rest when price < best * keep
 TP_AT = 1.40                # sell 60% at +140%
-FADE_NET = -400_000_000     # window net below this = dead flow, exit
-MAX_HOLD = 6000             # slots
+FADE_NET = -150_000_000     # window net below this = dead flow, exit
+MAX_HOLD = 3000             # slots
 COOLDOWN = 900
 MAX_ENTRIES = 3
 DD_LIMIT = 0.88             # flatten when equity < peak * this
@@ -245,7 +245,7 @@ def on_batch(state, batch):
         rq = c.real_quote_reserves
         if rq < MIN_RQ or rq > MAX_RQ:
             continue
-        if t.creator_sold > 3 * SOL:
+        if t.creator_sold > 0:
             continue
         buy_sol, sell_sol, buys, buyers, sells, sellers_n, fp, lp = _window(t, slot)
         cands.append((mint, t, c, buy_sol, sell_sol, buys, buyers, sellers_n, fp, lp))
@@ -255,6 +255,8 @@ def on_batch(state, batch):
         if buyers < MIN_BUYERS or buys < MIN_BUYS or net < MIN_NET_WIN:
             continue
         if sellers > max(2, SELLER_RATIO * buyers):
+            continue
+        if buy_sol > 0 and sell_sol < 0.35 * buy_sol:
             continue
         cum = sum(sol if b else -sol for (_, b, sol, _, _) in t.trades)
         if cum < MIN_CUM_NET:
