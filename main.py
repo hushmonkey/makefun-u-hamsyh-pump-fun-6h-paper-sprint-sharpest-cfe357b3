@@ -30,12 +30,12 @@ TAPE = 600                  # trades kept per mint
 MIN_AGE = 60                # slots from creation before an entry
 MIN_BUYERS = 25
 MIN_BUYS = 40
-MIN_NET_WIN = 2_500_000_000   # net SOL in over the window (2.5 SOL)
-MIN_CUM_NET = 70 * SOL      # cumulative net SOL since creation
+MIN_NET_WIN = 1_800_000_000   # net SOL in over the window (1.8 SOL)
+MIN_CUM_NET = 60 * SOL      # cumulative net SOL since creation
 SELLER_RATIO = 0.05
 MIN_RQ = 25 * SOL
 MAX_RQ = 140 * SOL
-MAX_PRICE_UP = 0.50
+MAX_PRICE_UP = 0.55
 BASE_FRAC = 0.014           # first stake as share of equity
 MAX_FRAC = 0.06             # cap on stake share of equity
 MIN_STAKE = 20_000_000      # 0.02 SOL floor (guardrail round trips need 0.01)
@@ -51,9 +51,9 @@ COOLDOWN = 900
 MAX_ENTRIES = 3
 DD_LIMIT = 0.88             # flatten when equity < peak * this
 PAUSE = 2500
-PROBE_STAKE = 20_000_000
-PROBE_BUYERS = 12
-PROBE_MAX_SELLERS = 1
+PROBE_STAKE = 25_000_000
+PROBE_BUYERS = 8
+PROBE_MAX_SELLERS = 2
 PROBE_TP = 0.15
 PROBE_SL = -0.08
 PROBE_HOLD = 400
@@ -253,6 +253,7 @@ def on_batch(state, batch):
     for (mint, t, c, buy_sol, sell_sol, buys, buyers, sellers, fp, lp) in cands:
         net = buy_sol - sell_sol
         if buyers < MIN_BUYERS or buys < MIN_BUYS or net < MIN_NET_WIN:
+        # (v3 band kept; see git history)
             continue
         if sellers > max(2, SELLER_RATIO * buyers):
             continue
